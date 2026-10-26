@@ -1,0 +1,32 @@
+// Main Exercise
+export function add(a: number, b: number): number {
+  return a + b;
+}
+
+export function subtract(a: number, b: number): number {
+  return a - b;
+}
+
+export function multiply(a: number, b: number): number {
+  return a * b;
+}
+
+export function divide(a: number, b: number): number {
+  return a / b;
+}
+
+// With AI
+export function remainder(a: number, b: number): number {
+  return a % b;
+}
+
+// Default Export
+const Math = {
+  add,
+  subtract,
+  multiply,
+  divide,
+  remainder,
+};
+
+export default Math;

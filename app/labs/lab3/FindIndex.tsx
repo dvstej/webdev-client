@@ -1,0 +1,34 @@
+export default function FindIndex() {
+  let numberArray1 = [1, 2, 4, 5, 6];
+  let stringArray1 = ["string1", "string3"];
+
+  // Main Exercise
+  const fourIndex = numberArray1.findIndex((a) => a === 4);
+  const string3Index = stringArray1.findIndex(
+    (a) => a === "string3"
+  );
+
+  // On Your Own
+  const threeIndex = numberArray1.findIndex((a) => a === 3);
+
+  // With AI
+  const sixIndex = numberArray1.findIndex((a) => a === 6);
+
+  return (
+    <div id="wd-find-index">
+      <h4>Find Index Function</h4>
+
+      {/* Main Exercise */}
+      fourIndex = {fourIndex} <br />
+      string3Index = {string3Index} <br />
+
+      {/* On Your Own */}
+      threeIndex = {threeIndex} <br />
+
+      {/* With AI */}
+      sixIndex = {sixIndex}
+
+      <hr />
+    </div>
+  );
+}
