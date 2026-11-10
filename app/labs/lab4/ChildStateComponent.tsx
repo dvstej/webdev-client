@@ -1,0 +1,57 @@
+
+export default function ChildStateComponent({
+  counter,
+  setCounter,
+}: {
+  counter: number;
+  setCounter: (counter: number) => void;
+}) {
+  return (
+    <div id="wd-child-state">
+      <h3>Counter {counter}</h3>
+
+      {/* Textbook Example */}
+      <button
+        type="button"
+        onClick={() => setCounter(counter + 1)}
+        id="wd-increment-child-state-click"
+        className="me-2 rounded bg-green-600 px-3 py-1.5 text-sm font-medium text-white"
+      >
+        Increment
+      </button>
+
+      <button
+        type="button"
+        onClick={() => setCounter(counter - 1)}
+        id="wd-decrement-child-state-click"
+        className="rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
+      >
+        Decrement
+      </button>
+
+      {/* On Your Own */}
+      <h3>On Your Own</h3>
+
+      <button
+        type="button"
+        onClick={() => setCounter(123)}
+        id="wd-personal-reset-child-state-click"
+        className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
+      >
+        My Reset
+      </button>
+
+      {/* With AI */}
+      <h3>With AI</h3>
+
+      <button
+        type="button"
+        onClick={() => setCounter(123)}
+        id="wd-reset-child-state-click"
+        className="rounded bg-purple-600 px-3 py-1.5 text-sm font-medium text-white"
+      >
+        Reset
+      </button>
+    </div>
+  );
+}

@@ -27,11 +27,13 @@ export default function Labs() {
         <li>
           <Link href="/labs/lab3">Lab 3: JavaScript Fundamentals</Link>
         </li>
-        <li>
-          <Link href="/labs/lab4" id="wd-lab4-link">
-            Lab 4: Placeholder
-          </Link>
-        </li>
+       
+<li>
+  <Link href="/labs/lab4" id="wd-lab4-link">
+    Lab 4: Managing Client State
+  </Link>
+</li>
+
         <li>
           <Link href="/labs/lab5">Lab 5</Link>
         </li>

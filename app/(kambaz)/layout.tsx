@@ -2,6 +2,7 @@ import "../globals.css";
 
 import type { ReactNode } from "react";
 import KambazNavigation from "./Navigation";
+import { AccountProvider } from "./account/AccountContext";
 import "./kambaz.css";
 
 export default function KambazLayout({
@@ -10,13 +11,15 @@ export default function KambazLayout({
   children: ReactNode;
 }) {
   return (
-    <div id="wd-kambaz">
-      <KambazNavigation />
+        <AccountProvider>
+      <div id="wd-kambaz" className="font-sans">
+        <KambazNavigation />
 
-      <div className="wd-main-content-offset">
-        {children}
+        <div className="wd-main-content-offset p-3">
+          {children}
+        </div>
       </div>
-    </div>
+    </AccountProvider>
   );
 }
 

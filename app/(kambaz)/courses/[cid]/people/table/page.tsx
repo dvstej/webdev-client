@@ -1,22 +1,69 @@
+
+"use client";
+
+import { useState } from "react";
+import { useParams } from "next/navigation";
 import { FaUserCircle } from "react-icons/fa";
+
 import * as db from "../../../../database";
 
-export default async function PeopleTable({
-  params,
-}: {
-  params: Promise<{ cid: string }>;
-}) {
-  const { cid } = await params;
+import {
+  emptyUser,
+  type User,
+} from "../../../../account/AccountContext";
 
-  const { users, enrollments } = db;
+import { useEnrollmentsStore } from "../../../../store/enrollmentsStore";
 
-  const enrolled = users.filter((usr) =>
+export default function PeopleTable() {
+  const { cid } = useParams();
+
+  const courseId = typeof cid === "string" ? cid : "";
+
+  // Users from database
+  const [users, setUsers] = useState<User[]>(db.users);
+
+  // Blank user for adding a new person
+  const [newUser, setNewUser] = useState<User>({
+    ...emptyUser,
+  });
+
+  // Get enrollment data from Zustand
+  const enrollments = useEnrollmentsStore(
+    (state) => state.enrollments
+  );
+
+  const enroll = useEnrollmentsStore(
+    (state) => state.enroll
+  );
+
+  const unenroll = useEnrollmentsStore(
+    (state) => state.unenroll
+  );
+
+  // Filter users enrolled in this course
+  const enrolled = users.filter((user) =>
     enrollments.some(
       (enrollment) =>
-        enrollment.user === usr._id &&
-        enrollment.course === cid
+        enrollment.user === user._id &&
+        enrollment.course === courseId
     )
   );
+
+  // Add a new person and enroll them
+  const addPerson = () => {
+    if (!newUser.username.trim() || !courseId) return;
+
+    const user: User = {
+      ...newUser,
+      _id: crypto.randomUUID(),
+    };
+
+    setUsers((current) => [...current, user]);
+
+    enroll(user._id, courseId);
+
+    setNewUser({ ...emptyUser });
+  };
 
   return (
     <div id="wd-people-table" className="overflow-x-auto">
@@ -29,12 +76,16 @@ export default async function PeopleTable({
             <th className="p-2">Role</th>
             <th className="p-2">Last Activity</th>
             <th className="p-2">Total Activity</th>
+            <th className="p-2">Actions</th>
           </tr>
         </thead>
 
         <tbody>
           {enrolled.map((user) => (
-            <tr key={user._id} className="odd:bg-neutral-50">
+            <tr
+              key={user._id}
+              className="odd:bg-neutral-50"
+            >
               <td className="wd-full-name p-2 text-nowrap">
                 <FaUserCircle className="me-2 inline align-middle text-3xl text-neutral-500" />
 
@@ -65,6 +116,18 @@ export default async function PeopleTable({
 
               <td className="wd-total-activity p-2">
                 {user.totalActivity}
+              </td>
+
+              <td className="p-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    unenroll(user._id, courseId)
+                  }
+                  className="rounded bg-red-600 px-3 py-1 text-sm font-medium text-white"
+                >
+                  Unenroll
+                </button>
               </td>
             </tr>
           ))}

@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -28,6 +29,12 @@ const LINKS = [
     id: "wd-lab3-link",
     label: "Lab 3",
     match: (p: string) => p.includes("/lab3"),
+  },
+  {
+    href: "/labs/lab4",
+    id: "wd-lab4-link",
+    label: "Lab 4",
+    match: (p: string) => p.includes("/lab4"),
   },
   {
     href: "/",

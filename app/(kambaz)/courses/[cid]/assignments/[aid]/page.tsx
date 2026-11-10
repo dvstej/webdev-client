@@ -1,149 +1,371 @@
+
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import * as db from "../../../../database";
+import { useParams, useRouter } from "next/navigation";
 
-export default async function AssignmentEditor({
-  params,
-}: {
-  params: Promise<{ cid: string; aid: string }>;
-}) {
-  const { cid, aid } = await params;
+import {
+  useAssignmentsStore,
+  type Assignment,
+} from "../../../../store/assignmentsStore";
 
-  const assignment = db.assignments.find(
+import { useAccountContext } from "../../../../account/AccountContext";
+
+// HTML date inputs expect YYYY-MM-DD.
+function dateValue(value: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? value
+    : "";
+}
+
+export default function AssignmentEditor() {
+  const params = useParams();
+  const router = useRouter();
+
+  const cid = typeof params.cid === "string"
+    ? params.cid
+    : "";
+
+  const aid = typeof params.aid === "string"
+    ? params.aid
+    : "";
+
+  const isNew = aid === "new";
+
+  const assignments = useAssignmentsStore(
+    (state) => state.assignments
+  );
+
+  const addAssignment = useAssignmentsStore(
+    (state) => state.addAssignment
+  );
+
+  const updateAssignment = useAssignmentsStore(
+    (state) => state.updateAssignment
+  );
+
+  const { currentUser } = useAccountContext();
+
+  const canManage =
+    currentUser?.role === "FACULTY" ||
+    currentUser?.role === "ADMIN";
+
+  const existingAssignment = assignments.find(
     (a) => a._id === aid && a.course === cid
   );
 
-  return (
-    <div id="wd-assignments-editor" className="p-4">
+  const [draft, setDraft] = useState<Assignment>(
+    () =>
+      existingAssignment
+        ? { ...existingAssignment }
+        : {
+            _id: "",
+            title: "",
+            description: "",
+            points: 100,
+            course: cid,
+            due: "",
+            available: "",
+            until: "",
+            group: "ASSIGNMENTS",
+            displayGradeAs: "Percentage",
+            submissionType: "Online",
+          }
+  );
 
-      <label htmlFor="wd-name">Assignment Name</label>
-      <br />
+  const [error, setError] = useState("");
+
+  const updateField = (
+    changes: Partial<Assignment>
+  ) => {
+    setDraft((current) => ({
+      ...current,
+      ...changes,
+    }));
+  };
+
+  
+const saveAssignment = () => {
+  if (!canManage || !cid) return;
+
+  if (!draft.title.trim()) {
+    setError("Please enter an assignment name.");
+    return;
+  }
+
+  const data = {
+    ...draft,
+    title: draft.title.trim(),
+    course: cid,
+  };
+
+  if (isNew) {
+    const { _id, ...newAssignment } = data;
+
+    addAssignment(newAssignment);
+  } else {
+    // Only update the assignment in this course
+    if (
+      !existingAssignment ||
+      existingAssignment.course !== cid
+    ) {
+      return;
+    }
+
+    updateAssignment({
+      ...data,
+      _id: existingAssignment._id,
+    });
+  }
+
+  router.push(`/courses/${cid}/assignments`);
+};
+
+
+  if (!isNew && !existingAssignment) {
+    return (
+      <div className="p-4">
+        <p>Assignment not found.</p>
+        <Link href={`/courses/${cid}/assignments`}>
+          Back to Assignments
+        </Link>
+      </div>
+    );
+  }
+
+  if (isNew && !canManage) {
+    return (
+      <p className="p-4">
+        Only faculty can create assignments.
+      </p>
+    );
+  }
+
+  return (
+    <div
+      id="wd-assignments-editor"
+      className="max-w-3xl p-4"
+    >
+      <h2 className="mb-4 text-xl font-semibold">
+        {isNew ? "New Assignment" : "Edit Assignment"}
+      </h2>
+
+      <label
+        htmlFor="wd-name"
+        className="mb-1 block font-medium"
+      >
+        Assignment Name
+      </label>
+
       <input
         id="wd-name"
-        defaultValue={assignment?.title ?? ""}
-        className="mb-3 w-full rounded border p-2"
+        value={draft.title}
+        disabled={!canManage}
+        onChange={(e) =>
+          updateField({ title: e.target.value })
+        }
+        className="mb-3 w-full rounded border border-neutral-300 p-2"
       />
 
-      {/* With AI */}
-      <p id="wd-assignment-id" className="mb-3 text-sm text-gray-600">
-        Assignment id: {aid}
+      {/* Preserve the original With AI ID field */}
+      <p
+        id="wd-assignment-id"
+        className="mb-3 text-sm text-gray-600"
+      >
+        Assignment id: {isNew ? "New assignment" : aid}
       </p>
 
-      <br />
+      <label
+        htmlFor="wd-description"
+        className="mb-1 block font-medium"
+      >
+        Description
+      </label>
 
-      <label htmlFor="wd-description">Description</label>
-      <br />
       <textarea
         id="wd-description"
-        defaultValue={assignment?.description ?? ""}
+        value={draft.description}
+        disabled={!canManage}
+        onChange={(e) =>
+          updateField({ description: e.target.value })
+        }
         rows={8}
-        className="mb-4 w-full rounded border p-2"
+        className="mb-4 w-full rounded border border-neutral-300 p-2"
       />
 
-      <table className="border-separate border-spacing-3">
-        <tbody>
-          <tr>
-            <td align="right">
-              <label htmlFor="wd-points">Points</label>
-            </td>
-            <td>
-              <input
-                id="wd-points"
-                type="number"
-                defaultValue={assignment?.points ?? 100}
-                className="rounded border p-2"
-              />
-            </td>
-          </tr>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[140px_1fr] sm:items-start">
+        <label
+          htmlFor="wd-points"
+          className="sm:pt-2"
+        >
+          Points
+        </label>
 
-          <tr>
-            <td align="right">
-              <label htmlFor="wd-group">Assignment Group</label>
-            </td>
-            <td>
-              <select id="wd-group" defaultValue="ASSIGNMENTS">
-                <option value="ASSIGNMENTS">ASSIGNMENTS</option>
-                <option value="QUIZZES">QUIZZES</option>
-                <option value="EXAMS">EXAMS</option>
-              </select>
-            </td>
-          </tr>
+        <input
+          id="wd-points"
+          type="number"
+          min={0}
+          value={draft.points}
+          disabled={!canManage}
+          onChange={(e) =>
+            updateField({
+              points: Number(e.target.value),
+            })
+          }
+          className="w-full rounded border border-neutral-300 p-2"
+        />
 
-          <tr>
-            <td align="right">
-              <label htmlFor="wd-display-grade-as">
-                Display Grade as
-              </label>
-            </td>
-            <td>
-              <select id="wd-display-grade-as" defaultValue="Percentage">
-                <option>Percentage</option>
-                <option>Points</option>
-                <option>Complete/Incomplete</option>
-              </select>
-            </td>
-          </tr>
+        <label
+          htmlFor="wd-group"
+          className="sm:pt-2"
+        >
+          Assignment Group
+        </label>
 
-          <tr>
-            <td align="right">
-              <label htmlFor="wd-submission-type">
-                Submission Type
-              </label>
-            </td>
-            <td>
-              <select id="wd-submission-type" defaultValue="Online">
-                <option>Online</option>
-                <option>On Paper</option>
-                <option>No Submission</option>
-              </select>
-            </td>
-          </tr>
+        <select
+          id="wd-group"
+          value={draft.group ?? "ASSIGNMENTS"}
+          disabled={!canManage}
+          onChange={(e) =>
+            updateField({ group: e.target.value })
+          }
+          className="w-full rounded border border-neutral-300 bg-white p-2"
+        >
+          <option value="ASSIGNMENTS">ASSIGNMENTS</option>
+          <option value="QUIZZES">QUIZZES</option>
+          <option value="EXAMS">EXAMS</option>
+        </select>
 
-          <tr>
-            <td align="right">
-              <label htmlFor="wd-due-date">Due</label>
-            </td>
-            <td>
-              <input
-                type="date"
-                id="wd-due-date"
-                defaultValue={assignment?.due ?? ""}
-                className="rounded border p-2"
-              />
-            </td>
-          </tr>
+        <label
+          htmlFor="wd-display-grade-as"
+          className="sm:pt-2"
+        >
+          Display Grade as
+        </label>
 
-          <tr>
-            <td align="right">
-              <label htmlFor="wd-available-from">
-                Available from
-              </label>
-            </td>
-            <td>
-              <input
-                type="date"
-                id="wd-available-from"
-                defaultValue={assignment?.available ?? ""}
-                className="rounded border p-2"
-              />
-            </td>
-          </tr>
+        <select
+          id="wd-display-grade-as"
+          value={draft.displayGradeAs ?? "Percentage"}
+          disabled={!canManage}
+          onChange={(e) =>
+            updateField({
+              displayGradeAs: e.target.value,
+            })
+          }
+          className="w-full rounded border border-neutral-300 bg-white p-2"
+        >
+          <option value="Percentage">Percentage</option>
+          <option value="Points">Points</option>
+          <option value="Complete/Incomplete">
+            Complete/Incomplete
+          </option>
+        </select>
 
-          <tr>
-            <td align="right">
-              <label htmlFor="wd-available-until">
-                Until
-              </label>
-            </td>
-            <td>
-              <input
-                type="date"
-                id="wd-available-until"
-                className="rounded border p-2"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </table>
+        <label
+          htmlFor="wd-submission-type"
+          className="sm:pt-2"
+        >
+          Submission Type
+        </label>
+
+        <select
+          id="wd-submission-type"
+          value={draft.submissionType ?? "Online"}
+          disabled={!canManage}
+          onChange={(e) =>
+            updateField({
+              submissionType: e.target.value,
+            })
+          }
+          className="w-full rounded border border-neutral-300 bg-white p-2"
+        >
+          <option value="Online">Online</option>
+          <option value="On Paper">On Paper</option>
+          <option value="No Submission">
+            No Submission
+          </option>
+        </select>
+
+        <label
+          htmlFor="wd-due-date"
+          className="sm:pt-2"
+        >
+          Due
+        </label>
+
+        <div>
+          <input
+            id="wd-due-date"
+            type="date"
+            value={dateValue(draft.due)}
+            disabled={!canManage}
+            onChange={(e) =>
+              updateField({ due: e.target.value })
+            }
+            className="w-full rounded border border-neutral-300 p-2"
+          />
+          {draft.due && !dateValue(draft.due) && (
+            <p className="mt-1 text-xs text-gray-500">
+              Existing due value: {draft.due}
+            </p>
+          )}
+        </div>
+
+        <label
+          htmlFor="wd-available-from"
+          className="sm:pt-2"
+        >
+          Available from
+        </label>
+
+        <div>
+          <input
+            id="wd-available-from"
+            type="date"
+            value={dateValue(draft.available)}
+            disabled={!canManage}
+            onChange={(e) =>
+              updateField({
+                available: e.target.value,
+              })
+            }
+            className="w-full rounded border border-neutral-300 p-2"
+          />
+          {draft.available && !dateValue(draft.available) && (
+            <p className="mt-1 text-xs text-gray-500">
+              Existing availability value: {draft.available}
+            </p>
+          )}
+        </div>
+
+        <label
+          htmlFor="wd-available-until"
+          className="sm:pt-2"
+        >
+          Until
+        </label>
+
+        <input
+          id="wd-available-until"
+          type="date"
+          value={dateValue(draft.until ?? "")}
+          disabled={!canManage}
+          onChange={(e) =>
+            updateField({ until: e.target.value })
+          }
+          className="w-full rounded border border-neutral-300 p-2"
+        />
+      </div>
+
+      {error && (
+        <p
+          role="alert"
+          className="mt-3 text-sm text-red-600"
+        >
+          {error}
+        </p>
+      )}
 
       <hr className="my-4" />
 
@@ -156,13 +378,16 @@ export default async function AssignmentEditor({
           Cancel
         </Link>
 
-        <Link
-          href={`/courses/${cid}/assignments`}
-          id="wd-save"
-          className="rounded bg-red-600 px-4 py-2 text-white no-underline"
-        >
-          Save
-        </Link>
+        {canManage && (
+          <button
+            type="button"
+            onClick={saveAssignment}
+            id="wd-save"
+            className="rounded bg-red-600 px-4 py-2 text-white"
+          >
+            Save
+          </button>
+        )}
       </div>
     </div>
   );

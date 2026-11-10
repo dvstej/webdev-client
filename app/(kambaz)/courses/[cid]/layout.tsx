@@ -1,44 +1,62 @@
-import { ReactNode } from "react";
+
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { useParams } from "next/navigation";
 import { FaAlignJustify } from "react-icons/fa6";
+
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
-import { courses } from "../../database";
+import { useCoursesStore } from "../../store/coursesStore";
+import CourseAccessGuard from "./CourseAccessGuard";
 
-export default async function CoursesLayout({
+export default function CoursesLayout({
   children,
-  params,
 }: Readonly<{
   children: ReactNode;
-  params: Promise<{ cid: string }>;
 }>) {
-  const { cid } = await params;
+  const { cid } = useParams();
 
-  const course = courses.find((c) => c._id === cid);
+  const courseId = typeof cid === "string" ? cid : "";
+
+  // Shared Zustand course data
+  const courses = useCoursesStore((state) => state.courses);
+
+  const course = courses.find((c) => c._id === courseId);
+
+  // Local state for navigation visibility
+  const [showCourseNav, setShowCourseNav] = useState(true);
 
   return (
     <div id="wd-courses">
       <h2 className="text-2xl font-semibold text-red-600">
-        <FaAlignJustify className="me-4 mb-1 inline text-xl" />
+        <button
+          type="button"
+          aria-label="Toggle course navigation"
+          aria-expanded={showCourseNav}
+          onClick={() => setShowCourseNav((previous) => !previous)}
+          className="me-4 mb-1 inline-flex cursor-pointer align-middle"
+          title="Toggle course navigation"
+        >
+          <FaAlignJustify className="text-xl" />
+        </button>
 
         <Breadcrumb course={course} />
-
-        {/* With AI - Display Course ID */}
-        {course && (
-          <span className="ml-2 text-sm text-gray-500">
-            ({course._id})
-          </span>
-        )}
       </h2>
 
       <hr className="my-3" />
 
       <div className="flex gap-4">
-        <div className="hidden w-[140px] shrink-0 md:block">
-          <CourseNavigation cid={cid} />
-        </div>
+        {showCourseNav && (
+          <div className="hidden w-[140px] shrink-0 md:block">
+            <CourseNavigation cid={courseId} />
+          </div>
+        )}
 
         <div className="min-w-0 flex-1">
-          {children}
+          <CourseAccessGuard>
+  {children}
+</CourseAccessGuard>
         </div>
       </div>
     </div>
