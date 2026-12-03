@@ -1,11 +1,11 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { FaUserCircle } from "react-icons/fa";
 
-import * as db from "../../../../database";
+import {api} from "../../../../api";
 
 import {
   emptyUser,
@@ -20,8 +20,9 @@ export default function PeopleTable() {
   const courseId = typeof cid === "string" ? cid : "";
 
   // Users from database
-  const [users, setUsers] = useState<User[]>(db.users);
+  const [users, setUsers] = useState<User[]>([]);
 
+  useEffect(()=>{api<User[]>("/api/users").then(setUsers).catch(console.error);},[]);
   // Blank user for adding a new person
   const [newUser, setNewUser] = useState<User>({
     ...emptyUser,
@@ -50,17 +51,14 @@ export default function PeopleTable() {
   );
 
   // Add a new person and enroll them
-  const addPerson = () => {
+  const addPerson = async () => {
     if (!newUser.username.trim() || !courseId) return;
 
-    const user: User = {
-      ...newUser,
-      _id: crypto.randomUUID(),
-    };
+    const user = await api<User>("/api/users","POST",newUser);
 
     setUsers((current) => [...current, user]);
 
-    enroll(user._id, courseId);
+    await enroll(user._id, courseId);
 
     setNewUser({ ...emptyUser });
   };

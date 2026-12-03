@@ -5,7 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import * as db from "../../database";
+import {api} from "../../api";
 import { useAccountContext } from "../AccountContext";
 
 export default function Signin() {
@@ -18,22 +18,7 @@ export default function Signin() {
 
   const router = useRouter();
 
-  const signin = () => {
-    const user = db.users.find(
-      (u) =>
-        u.username === credentials.username &&
-        u.password === credentials.password
-    );
-
-    // Incorrect credentials: stay on Sign In
-    if (!user) return;
-
-    // Save signed-in user in React Context
-    setCurrentUser(user);
-
-    // Navigate to Dashboard
-    router.push("/dashboard");
-  };
+  const signin = async () => {try {const user=await api("/api/users/signin","POST",credentials);sessionStorage.setItem("kambaz-token",user.token);setCurrentUser(user);router.push("/dashboard");}catch{alert("Invalid credentials");}};
 
   return (
     <div

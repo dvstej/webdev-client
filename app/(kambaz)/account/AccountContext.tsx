@@ -4,16 +4,16 @@
 import {
   createContext,
   useContext,
-  useState,
+  useState, useEffect,
   type ReactNode,
 } from "react";
 
-import usersJson from "../database/users.json";
+import {api} from "../api";
+import type usersJson from "../database/users.json";
 
 export type User = (typeof usersJson)[number];
 
 export const emptyUser: User = {
-  ...usersJson[0],
   _id: "",
   username: "",
   password: "",
@@ -44,6 +44,9 @@ export function AccountProvider({
   const [currentUser, setCurrentUser] =
     useState<User | null>(null);
 
+  const [ready,setReady]=useState(false);
+  useEffect(()=>{api<User>("/api/users/profile","POST").then(setCurrentUser).catch(()=>{}).finally(()=>setReady(true));},[]);
+  if(!ready)return null;
   return (
     <AccountContext.Provider
       value={{ currentUser, setCurrentUser }}

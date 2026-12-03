@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import {api} from "../../api";
 import { useAccountContext } from "../AccountContext";
 
 export default function Signup() {
@@ -15,30 +16,7 @@ export default function Signup() {
 
   const router = useRouter();
 
-  const signup = () => {
-    // Do not allow empty username or password
-    if (!username.trim() || !password.trim()) {
-      return;
-    }
-
-    // Create a new student and sign them in
-    setCurrentUser({
-      _id: crypto.randomUUID(),
-      username: username.trim(),
-      password,
-      firstName: "",
-      lastName: "",
-      email: "",
-      role: "STUDENT",
-      loginId: "",
-      section: "",
-      lastActivity: "",
-      totalActivity: "",
-    });
-
-    // Navigate to Profile
-    router.push("/account/profile");
-  };
+  const signup = async () => {try{const user=await api("/api/users/signup","POST",{username,password});sessionStorage.setItem("kambaz-token",user.token);setCurrentUser(user);router.push("/account/profile");}catch{alert("Unable to sign up");}};
 
   return (
     <div

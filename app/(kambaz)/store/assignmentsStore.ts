@@ -2,7 +2,7 @@
 "use client";
 
 import { create } from "zustand";
-import assignmentsJson from "../database/assignments.json";
+import { api } from "../api";
 
 export type Assignment = {
   _id: string;
@@ -18,55 +18,11 @@ export type Assignment = {
   submissionType?: string;
 };
 
-type AssignmentsStore = {
-  assignments: Assignment[];
-
-  addAssignment: (
-    assignment: Omit<Assignment, "_id">
-  ) => string;
-
-  updateAssignment: (assignment: Assignment) => void;
-
-  deleteAssignment: (assignmentId: string) => void;
-};
-
-export const useAssignmentsStore = create<AssignmentsStore>(
-  (set) => ({
-    assignments: assignmentsJson as Assignment[],
-
-    addAssignment: (assignment) => {
-      const newId = crypto.randomUUID();
-
-      set((state) => ({
-        assignments: [
-          ...state.assignments,
-          {
-            ...assignment,
-            _id: newId,
-          },
-        ],
-      }));
-
-      return newId;
-    },
-
-    
-updateAssignment: (assignment) =>
-  set((state) => ({
-    assignments: state.assignments.map((a) =>
-      a._id === assignment._id &&
-      a.course === assignment.course
-        ? assignment
-        : a
-    ),
-  })),
-
-
-    deleteAssignment: (assignmentId) =>
-      set((state) => ({
-        assignments: state.assignments.filter(
-          (a) => a._id !== assignmentId
-        ),
-      })),
-  })
-);
+type Store={ assignments:Assignment[]; load:()=>Promise<void>; addAssignment:(row:Omit<Assignment,"_id">)=>Promise<void>; deleteAssignment:(id:string)=>Promise<void>; updateAssignment:(row:Assignment)=>Promise<void>;  };
+export const useAssignmentsStore=create<Store>((set)=>({
+ assignments:[],load:async()=>set({assignments:await api("/api/assignments")}),
+ addAssignment:async(row)=>{const saved=await api<Assignment>("/api/assignments","POST",row);set(st=>({assignments:[...st.assignments,saved]}));},
+ deleteAssignment:async(id)=>{await api(`/api/assignments/${id}`,"DELETE");set(st=>({assignments:st.assignments.filter(x=>x._id!==id)}));},
+ updateAssignment:async(row)=>{const saved=await api<Assignment>(`/api/assignments/${row._id}`,"PUT",row);set(st=>({assignments:st.assignments.map(x=>x._id===row._id?saved:x)}));},
+ 
+}));

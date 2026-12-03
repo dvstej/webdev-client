@@ -86,7 +86,7 @@ export default function AssignmentEditor() {
   };
 
   
-const saveAssignment = () => {
+const saveAssignment = async () => {
   if (!canManage || !cid) return;
 
   if (!draft.title.trim()) {
@@ -103,7 +103,7 @@ const saveAssignment = () => {
   if (isNew) {
     const { _id, ...newAssignment } = data;
 
-    addAssignment(newAssignment);
+    await addAssignment(newAssignment);
   } else {
     // Only update the assignment in this course
     if (
@@ -113,7 +113,7 @@ const saveAssignment = () => {
       return;
     }
 
-    updateAssignment({
+    await updateAssignment({
       ...data,
       _id: existingAssignment._id,
     });

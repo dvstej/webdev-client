@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {api} from "../../api";
 import { useRouter } from "next/navigation";
 
 import {
@@ -27,7 +28,9 @@ export default function Profile() {
   }, [currentUser, router]);
 
   // Sign out
-  const signout = () => {
+  const signout = async () => {
+    await api("/api/users/signout","POST");
+    sessionStorage.removeItem("kambaz-token");
     setCurrentUser(null);
     router.push("/account/signin");
   };
@@ -190,6 +193,7 @@ export default function Profile() {
         </select>
       </div>
 
+      <button type="button" onClick={async()=>{const saved=await api<User>(`/api/users/${profile._id}`,"PUT",profile);setCurrentUser(saved);}}>Update Profile</button>
       {/* Sign Out */}
       <button
         type="button"

@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useEffect } from "react";
 import { useParams } from "next/navigation";
 
 import Module from "./Module";
@@ -17,6 +18,7 @@ export default function Modules() {
     (state) => state.modules
   );
 
+  useEffect(()=>{if(courseId)useModulesStore.getState().load(courseId).catch(console.error);},[courseId]);
   const courseModules = modules.filter(
     (module) => module.course === courseId
   );

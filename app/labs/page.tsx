@@ -6,7 +6,7 @@ export default function Labs() {
     <div id="wd-labs">
       <h1>Labs</h1>
 
-      <h2>Dhulipudi Venkata Sai Teja</h2>
+      <h2>Venkata Sai Teja Dhulipudi</h2>
 
       <a
         id="wd-github"
@@ -17,6 +17,8 @@ export default function Labs() {
         My GitHub Repository
       </a>
 
+      <p><a href="https://github.com/dvstej/webdev-server">Server GitHub Repository</a></p>
+      <p><a href={process.env.NEXT_PUBLIC_HTTP_SERVER}>HTTP Server</a></p>
       <ul>
         <li>
           <Link href="/labs/lab1">Lab 1: HTML Examples</Link>

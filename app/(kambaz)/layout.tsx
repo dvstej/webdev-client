@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import KambazNavigation from "./Navigation";
 import { AccountProvider } from "./account/AccountContext";
 import "./kambaz.css";
+import DataProvider from "./DataProvider";
 
 export default function KambazLayout({
   children,
@@ -11,7 +12,7 @@ export default function KambazLayout({
   children: ReactNode;
 }) {
   return (
-        <AccountProvider>
+        <AccountProvider><DataProvider>
       <div id="wd-kambaz" className="font-sans">
         <KambazNavigation />
 
@@ -19,7 +20,7 @@ export default function KambazLayout({
           {children}
         </div>
       </div>
-    </AccountProvider>
+    </DataProvider></AccountProvider>
   );
 }
 

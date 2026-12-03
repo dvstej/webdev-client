@@ -1,0 +1,1 @@
+export function GET(req:Request){const q=new URL(req.url).searchParams;const a=Number(q.get("a")),b=Number(q.get("b"));const operation=q.get("operation");const result=operation==="add"?a+b:operation==="subtract"?a-b:operation==="multiply"?a*b:operation==="divide"?a/b:null;return Response.json({a,b,operation,result});}

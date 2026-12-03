@@ -2,7 +2,7 @@
   {
     "_id": "123",
     "username": "iron_man",
-    "password": "stark123",
+    "password": "",
     "firstName": "Tony",
     "lastName": "Stark",
     "email": "tony@stark.com",
@@ -15,7 +15,7 @@
   {
     "_id": "234",
     "username": "dark_knight",
-    "password": "wayne123",
+    "password": "",
     "firstName": "Bruce",
     "lastName": "Wayne",
     "email": "bruce@wayne.com",
@@ -28,7 +28,7 @@
   {
     "_id": "345",
     "username": "captain_america",
-    "password": "rogers123",
+    "password": "",
     "firstName": "Steve",
     "lastName": "Rogers",
     "email": "steve@avengers.com",
@@ -41,7 +41,7 @@
   {
     "_id": "456",
     "username": "black_widow",
-    "password": "romanoff123",
+    "password": "",
     "firstName": "Natasha",
     "lastName": "Romanoff",
     "email": "natasha@avengers.com",
@@ -54,7 +54,7 @@
   {
     "_id": "567",
     "username": "thor_odinson",
-    "password": "mjolnir123",
+    "password": "",
     "firstName": "Thor",
     "lastName": "Odinson",
     "email": "thor@asgard.com",
@@ -67,7 +67,7 @@
   {
     "_id": "678",
     "username": "nick_fury",
-    "password": "fury123",
+    "password": "",
     "firstName": "Nick",
     "lastName": "Fury",
     "email": "nick@shield.gov",
@@ -80,7 +80,7 @@
   {
     "_id": "789",
     "username": "bruce_banner",
-    "password": "banner123",
+    "password": "",
     "firstName": "Bruce",
     "lastName": "Banner",
     "email": "bruce@avengers.com",
@@ -93,7 +93,7 @@
   {
     "_id": "890",
     "username": "pepper_potts",
-    "password": "potts123",
+    "password": "",
     "firstName": "Pepper",
     "lastName": "Potts",
     "email": "pepper@stark.com",
@@ -106,7 +106,7 @@
   {
     "_id": "999",
     "username": "nick_fury",
-    "password": "fury123",
+    "password": "",
     "firstName": "Nick",
     "lastName": "Fury",
     "email": "nick@shield.gov",
